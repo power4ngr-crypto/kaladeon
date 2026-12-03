@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petit Florist — Online Flower Delivery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink-bg: #fff5f7;
+  --pink-soft: #fde4ea;
+  --pink-mid: #f7c1ce;
+  --pink-deep: #d9738a;
+  --sage: #8da88e;
+  --sage-soft: #eaf3ea;
+  --cream: #fffdf9;
+  --text: #594147;
+  --text-light: #8f747b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--pink-bg);
+  background-image:
+    linear-gradient(90deg, rgba(247, 193, 206, 0.16) 50%, transparent 50%),
+    linear-gradient(rgba(247, 193, 206, 0.16) 50%, transparent 50%);
+  background-size: 32px 32px;
+  color: var(--text);
+  font-family: 'Quicksand', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* FALLING PETALS DECORATION */
+.petals-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.petal {
+  position: absolute;
+  top: -30px;
+  font-size: 16px;
+  opacity: 0.55;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% { transform: translateY(-30px) rotate(0deg); }
+  100% { transform: translateY(105vh) rotate(360deg); }
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px 18px 60px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  animation: fadeUp 0.45s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1.5px solid var(--pink-mid);
+  color: var(--pink-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(217, 115, 138, 0.1);
+}
+
+.btn {
+  background: linear-gradient(135deg, #e58399, #d46981);
+  color: #fff;
+  border: none;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(212, 105, 129, 0.3);
+  transition: all 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn-outline {
+  background: #fff;
+  color: var(--pink-deep);
+  border: 1.5px solid var(--pink-mid);
+  box-shadow: 0 4px 10px rgba(89, 65, 71, 0.05);
+}
+
+/* SCALLOPED SHOP CARD */
+.deco-card {
+  width: 100%;
+  background: var(--cream);
+  border: 2px solid var(--pink-mid);
+  border-radius: 28px;
+  padding: 28px 20px;
+  box-shadow: 0 14px 32px rgba(217, 115, 138, 0.14);
+  position: relative;
+}
+.corner-bow {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  background: var(--pink-soft);
+  border: 1.5px solid var(--pink-mid);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.awning {
+  display: flex;
+  height: 18px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  border: 1px solid var(--pink-mid);
+}
+.awning span { flex: 1; }
+.awning span:nth-child(odd) { background: var(--pink-mid); }
+.awning span:nth-child(even) { background: #fff; }
+
+/* CHAT WINDOW (LEFT-RIGHT BUBBLES WITH BOTH AVATARS) */
+.chat-box {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--pink-mid);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(217, 115, 138, 0.14);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.chat-header {
+  background: linear-gradient(90deg, #fde4ea, #f3f8f3);
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--pink-mid);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(217, 115, 138, 0.25);
+  background: var(--pink-soft);
+}
+.chat-messages {
+  padding: 16px 14px;
+  min-height: 310px;
+  max-height: 390px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: popMsg 0.3s ease;
+}
+.msg-row.left { justify-content: flex-start; }
+.msg-row.right { justify-content: flex-end; }
+
+@keyframes popMsg {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.chat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(89, 65, 71, 0.14);
+  background: var(--pink-soft);
+}
+
+.bubble-wrap {
+  max-width: 74%;
+  display: flex;
+  flex-direction: column;
+}
+.msg-row.right .bubble-wrap { align-items: flex-end; }
+
+.sender-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 3px;
+  padding: 0 6px;
+}
+.bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.msg-row.left .bubble {
+  background: #fff;
+  border: 1.5px solid var(--pink-mid);
+  border-bottom-left-radius: 4px;
+  color: var(--text);
+}
+.msg-row.right .bubble {
+  background: linear-gradient(135deg, #f9cdd7, #f4b6c4);
+  border: 1.5px solid #eb9fb1;
+  border-bottom-right-radius: 4px;
+  color: #4f353b;
+}
+
+/* CATALOG LINK CARD INSIDE CHAT */
+.link-card {
+  display: block;
+  background: linear-gradient(135deg, #fff5f8, #eef7ee);
+  border: 2px dashed var(--pink-deep);
+  border-radius: 16px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-align: left;
+}
+.link-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(217, 115, 138, 0.2);
+}
+.link-card strong {
+  display: block;
+  color: var(--pink-deep);
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+.link-card span {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+.chat-choices {
+  padding: 12px 14px 16px;
+  background: #fff9fa;
+  border-top: 1.5px dashed var(--pink-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choice-btn {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid var(--pink-deep);
+  color: var(--pink-deep);
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.choice-btn:hover { background: var(--pink-soft); transform: translateX(3px); }
+
+/* DIY BOUQUET BUILDER (8 FLOWERS) */
+.preview-box {
+  width: 100%;
+  background: radial-gradient(circle, #fff 40%, #fdecef 100%);
+  border: 2px solid var(--pink-mid);
+  border-radius: 26px;
+  padding: 14px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.stem-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--sage-soft);
+  color: #5c785d;
+  border: 1px solid #bfd4c0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.builder-panel {
+  width: 100%;
+  background: #fff;
+  border: 2px solid var(--pink-mid);
+  border-radius: 24px;
+  padding: 16px 14px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  display: block;
+}
+.swatches {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.swatch {
+  flex: 1;
+  padding: 7px 4px;
+  border-radius: 12px;
+  border: 2px solid #eee;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.swatch.active { border-color: var(--pink-deep); }
+
+.flower-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.flower-item {
+  background: #fff9fa;
+  border: 1.5px solid var(--pink-mid);
+  border-radius: 14px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s, background 0.15s;
+}
+.flower-item:hover { transform: scale(1.02); background: var(--pink-soft); }
+
+/* ENHANCED DELIVERY JOURNEY TRACKER */
+.route-card {
+  width: 100%;
+  background: linear-gradient(180deg, #fff9fb 0%, #ffffff 100%);
+  border: 2px solid var(--pink-mid);
+  border-radius: 28px;
+  padding: 24px 18px;
+  box-shadow: 0 14px 30px rgba(217, 115, 138, 0.15);
+  overflow: hidden;
+}
+.scenery-box {
+  position: relative;
+  height: 125px;
+  background: linear-gradient(180deg, #eef6ff 0%, #fff7fa 68%, #eaf3ea 68%, #dfeedf 100%);
+  border: 1.5px solid var(--pink-mid);
+  border-radius: 20px;
+  margin: 18px 0 14px;
+  overflow: hidden;
+  padding: 0 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.cloud {
+  position: absolute;
+  top: 12px;
+  font-size: 18px;
+  opacity: 0.75;
+  animation: cloudFloat 10s linear infinite;
+}
+@keyframes cloudFloat {
+  0% { transform: translateX(-30px); }
+  100% { transform: translateX(360px); }
+}
+.road-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  height: 6px;
+  background: #f5d0d9;
+}
+.road-dash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #fff 0 10px, transparent 10px 18px);
+}
+.landmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  margin-bottom: 6px;
+}
+.landmark-bubble {
+  background: #fff;
+  border: 1.5px solid var(--pink-mid);
+  border-radius: 14px;
+  padding: 4px 8px;
+  font-size: 20px;
+  box-shadow: 0 4px 10px rgba(89, 65, 71, 0.08);
+}
+.landmark span {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-top: 4px;
+}
+.courier-scooter {
+  position: absolute;
+  bottom: 28px;
+  left: 14%;
+  font-size: 32px;
+  transform: scaleX(-1);
+  z-index: 3;
+  animation: scooterBounce 0.35s ease-in-out infinite alternate;
+}
+@keyframes scooterBounce {
+  from { transform: scaleX(-1) translateY(0); }
+  to { transform: scaleX(-1) translateY(-3px); }
+}
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: var(--pink-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 14px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f3a6b8, #d9738a);
+}
+.step-chips {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.step-chip {
+  flex: 1;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: #f9eff2;
+  color: var(--text-light);
+  border: 1px solid #f0dce1;
+  transition: all 0.3s;
+}
+.step-chip.done {
+  background: var(--sage-soft);
+  color: #4f6e50;
+  border-color: #b8d1b9;
+}
+
+/* RECEIVED BOUQUET WITH HIDDEN TUCKED LETTER */
+.final-stage {
+  position: relative;
+  width: 260px;
+  height: 275px;
+  margin: 6px auto 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hidden-note-peek {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  width: 44px;
+  height: 32px;
+  background: #fffdf8;
+  border: 1.5px solid var(--pink-deep);
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgba(89, 65, 71, 0.18);
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  transition: transform 0.25s;
+}
+.hidden-note-peek:hover {
+  transform: translateX(-50%) translateY(-6px) rotate(-3deg);
+}
+.hidden-note-peek span {
+  font-size: 9px;
+  color: var(--pink-deep);
+}
+
+.alert-box {
+  width: 100%;
+  background: #fffdf9;
+  border: 2px solid var(--pink-deep);
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 20px rgba(217, 115, 138, 0.18);
+  animation: popMsg 0.4s ease;
+}
+
+/* LETTER MODAL + PHOTO WITHOUT CAPTION */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(89, 65, 71, 0.48);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  padding: 18px;
+  justify-content: center;
+  align-items: center;
+}
+.modal.open { display: flex; }
+
+.letter-paper {
+  background: #fffdf9;
+  border: 2px solid var(--pink-mid);
+  border-radius: 24px;
+  max-width: 430px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 20px;
+  text-align: left;
+  box-shadow: 0 20px 44px rgba(89, 65, 71, 0.25);
+}
+.polaroid {
+  background: #fff;
+  padding: 10px;
+  border: 1.5px solid #f0dce0;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(89, 65, 71, 0.1);
+  margin: 0 auto 16px;
+  max-width: 240px;
+  transform: rotate(-1.5deg);
+}
+.polaroid img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.letter-text {
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  background-image: repeating-linear-gradient(transparent, transparent 25px, #f6e7ea 26px);
+  padding-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- FALLING PETALS -->
+<div class="petals-bg" id="petalsBg"></div>
+
+<!-- SCREEN 1: WELCOME -->
+<section class="screen active" id="scrWelcome">
+  <div class="deco-card">
+    <div class="corner-bow">🎀 Petit Florist</div>
+    <div class="awning"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <span class="pill-badge">🌸 Online Flower Shop</span>
+    <h1 style="font-size:38px;line-height:1.1;margin-bottom:10px">Deon’s Little<br><i>Flower Shop</i></h1>
+    <p style="font-size:13.5px;color:var(--text-light);line-height:1.7;margin-bottom:24px">
+      Toko bunga kecil bernuansa pastel. Chat dulu sama florist-nya buat pesan buket bunga spesial kamu hari ini~
+    </p>
+    <button class="btn" onclick="startChat()">MULAI CHAT FLORIST 💬</button>
+  </div>
+</section>
+
+<!-- SCREEN 2: ONLINE ORDER CHAT (LEFT-RIGHT) -->
+<section class="screen" id="scrChat">
+  <div class="chat-box">
+    <div class="chat-header">
+      <img src="1000387717.jpg" class="header-avatar" alt="Deon">
+      <div>
+        <div style="font-size:13.5px;font-weight:700">Deon (florist) 🌷</div>
+        <div style="font-size:11px;color:#688f6a;font-weight:600">● Online · Petit Florist</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-choices" id="chatChoices"></div>
+  </div>
+</section>
+
+<!-- SCREEN 3: BOUQUET CATALOG & BUILDER (8 FLOWERS) -->
+<section class="screen" id="scrBuilder">
+  <span class="pill-badge">✿ Katalog Rangkai Bunga</span>
+  <h2 style="font-size:30px;margin-bottom:4px">Rangkai Buketmu Sendiri</h2>
+  <p style="font-size:12.5px;color:var(--text-light);margin-bottom:12px">Pilih kertas kado, pita, dan maksimal 6 tangkai dari 8 jenis bunga.</p>
+
+  <div class="preview-box">
+    <span class="stem-pill" id="stemCounter">0 / 6 Tangkai</span>
+    <div id="builderSvg" style="width:210px;height:225px;margin:0 auto"></div>
+  </div>
+
+  <div class="builder-panel">
+    <span class="panel-label">1. Warna Kertas &amp; Pita</span>
+    <div class="swatches">
+      <div class="swatch active" style="background:#fde4ea" onclick="setWrap('#fde4ea','#f7c1ce','#d9738a',this)">Pastel Pink</div>
+      <div class="swatch" style="background:#fdf3e4" onclick="setWrap('#fdf3e4','#ebd5b3','#c98a5b',this)">Warm Cream</div>
+      <div class="swatch" style="background:#eaf3ea" onclick="setWrap('#eaf3ea','#c5dcc6','#6e9470',this)">Soft Sage</div>
+    </div>
+
+    <span class="panel-label">2. Pilih Bunga (8 Jenis Tersedia)</span>
+    <div class="flower-picker">
+      <div class="flower-item" onclick="addBloom('rose')">🌸 Pink Rose</div>
+      <div class="flower-item" onclick="addBloom('redrose')">🌹 Red Rose</div>
+      <div class="flower-item" onclick="addBloom('sunflower')">🌻 Sunflower</div>
+      <div class="flower-item" onclick="addBloom('tulip')">🌷 Lavender Tulip</div>
+      <div class="flower-item" onclick="addBloom('daisy')">🌼 Sweet Daisy</div>
+      <div class="flower-item" onclick="addBloom('babysbreath')">🤍 Baby's Breath</div>
+      <div class="flower-item" onclick="addBloom('hydrangea')">💠 Blue Hydrangea</div>
+      <div class="flower-item" onclick="addBloom('sakura')">🌺 Cherry Blossom</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;width:100%">
+    <button class="btn btn-outline" style="flex:1" onclick="clearBlooms()">RESET</button>
+    <button class="btn" id="btnOrder" style="flex:2" disabled onclick="startDelivery()">PESAN SEKARANG 🛵</button>
+  </div>
+</section>
+
+<!-- SCREEN 4: DELIVERY JOURNEY -->
+<section class="screen" id="scrDelivery">
+  <div class="route-card">
+    <span class="pill-badge">🛵 Live Delivery Tracker</span>
+    <h2 style="font-size:28px;margin-bottom:4px" id="deliveryTitle">Pesanan Diproses...</h2>
+    <p style="font-size:12.5px;color:var(--text-light)" id="deliveryStatus">Deon sedang merapikan pita buket bungamu~</p>
+
+    <div class="scenery-box">
+      <div class="cloud" style="left:10%">☁️</div>
+      <div class="cloud" style="left:55%;animation-delay:-4s">☁️</div>
+      <div class="road-strip"></div>
+      <div class="road-dash"></div>
+
+      <div class="landmark">
+        <div class="landmark-bubble">🏪</div>
+        <span>Petit Florist</span>
+      </div>
+
+      <div class="courier-scooter" id="scooter">🛵</div>
+
+      <div class="landmark">
+        <div class="landmark-bubble">🏡</div>
+        <span>📍rumah kala</span>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="step-chips">
+      <div class="step-chip done" id="chip1">1. Dibungkus 🎀</div>
+      <div class="step-chip" id="chip2">2. Di Jalan 🛵</div>
+      <div class="step-chip" id="chip3">3. Tiba 🏡</div>
+    </div>
+
+    <button class="btn" id="btnReceive" style="display:none;width:100%" onclick="receiveBouquet()">AMBIL BUNGA 💐</button>
+  </div>
+</section>
+
+<!-- SCREEN 5: RECEIVED BOUQUET + TUCKED LETTER ALERT -->
+<section class="screen" id="scrFinal">
+  <span class="pill-badge">🏡 Pesanan Tiba di Rumah Kala</span>
+  <h2 style="font-size:30px">Buket Bunga Kamu!</h2>
+
+  <div class="final-stage">
+    <!-- Ujung surat yang terselip di antara bunga -->
+    <div class="hidden-note-peek" onclick="openLetter()" title="Ambil surat terselip">
+      <span>♥</span>
+    </div>
+    <div id="finalBouquetSvg" style="width:230px;height:255px"></div>
+  </div>
+
+  <div class="alert-box">
+    <div style="font-size:13px;font-weight:700;color:var(--pink-deep);margin-bottom:4px">⚠️ Peringatan!</div>
+    <p style="font-size:12.5px;line-height:1.5;margin-bottom:12px">
+      Eh bentar! Sepertinya ada <b>sepucuk surat kecil terselip di sela-sela bunganya</b>. Mau lihat isinya?
+    </p>
+    <button class="btn" style="width:100%;padding:11px" onclick="openLetter()">💌 LIHAT SURAT YANG TERSELIP</button>
+  </div>
+
+  <button class="btn btn-outline" onclick="restartAll()">MULAI ULANG ↻</button>
+</section>
+
+<!-- MODAL SURAT CINTA -->
+<div class="modal" id="letterModal" onclick="if(event.target.id==='letterModal') closeLetter()">
+  <div class="letter-paper">
+    <h3 style="font-size:26px;color:var(--pink-deep);text-align:center;margin-bottom:14px">Untuk Pelanggan Spesial ✿</h3>
+
+    <!-- FOTO SURAT TANPA CAPTION -->
+    <div class="polaroid">
+      <img src="1000361940.jpg" alt="Foto kenangan">
+    </div>
+
+    <div class="letter-text">hAyyIE PeLanGgAn!👋🏻😼💗
+ini bunganya silahkan diterima💐😸
+
+maafkan yah aku cuma bisa kasih ini, ku ga tau mau kasih apalagi buat kamu, jadi ku kasih bunga aja kkkk. happy mensive ya pelanggan! semoga hubungannya awet terus~ semoga juga hubungannya tetep terus berjalan lancar. kalaupun ada masalah, langsung dibacarakan ya pelanggan! jangan dipendem sendiri, nanti jadi ga enak lohh.
+
+makasih sudah mampir beli bunga, makasih juga udah trs ada sama aku meskipun aku sering buat kamu menangis bersedih. jangan kemana-mana ya pacar, tetep di sini aja sama akuu!</div>
+
+    <button class="btn" style="display:block;margin:18px auto 0" onclick="closeLetter()">TUTUP SURAT ✕</button>
+  </div>
+</div>
+
+<script>
+const FLORIST_IMG = "1000387717.jpg";
+const BUYER_IMG = "1000379836.jpg";
+
+// Falling petals background
+(function initPetals() {
+  const container = document.getElementById('petalsBg');
+  const icons = ['🌸', '🌷', '✿', '💮'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.textContent = icons[i % icons.length];
+    el.style.left = (Math.random() * 96) + '%';
+    el.style.animationDuration = (7 + Math.random() * 7) + 's';
+    el.style.animationDelay = (Math.random() * 6) + 's';
+    container.appendChild(el);
+  }
+})();
+
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* CHAT FLOW */
+const msgBox = document.getElementById('chatMessages');
+const choiceBox = document.getElementById('chatChoices');
+
+function appendMsg(side, name, htmlContent) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${side}`;
+  const avatarUrl = side === 'left' ? FLORIST_IMG : BUYER_IMG;
+
+  if (side === 'left') {
+    row.innerHTML = `
+      <img src="${avatarUrl}" class="chat-avatar" alt="${name}">
+      <div class="bubble-wrap">
+        <span class="sender-tag">${name}</span>
+        <div class="bubble">${htmlContent}</div>
+      </div>
+    `;
+  } else {
+    row.innerHTML = `
+      <div class="bubble-wrap">
+        <span class="sender-tag">${name}</span>
+        <div class="bubble">${htmlContent}</div>
+      </div>
+      <img src="${avatarUrl}" class="chat-avatar" alt="${name}">
+    `;
+  }
+  msgBox.appendChild(row);
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function startChat() {
+  msgBox.innerHTML = "";
+  choiceBox.innerHTML = "";
+  goScreen('scrChat');
+
+  appendMsg('right', 'Pembeli', 'halo, tokonya masih buka?');
+
+  setTimeout(() => {
+    appendMsg('left', 'Deon (florist)', 'hIlUuu, maaf tokonya sudah tutup^_^');
+    choiceBox.innerHTML = `
+      <button class="choice-btn" onclick="chooseOpen()">1. tolong buka sebentar lagi boleh? saya mau beli</button>
+      <button class="choice-btn" onclick="chooseLeave()">2. ah maaf kalau gitu nanti lagi aja</button>
+    `;
+  }, 650);
+}
+
+function chooseLeave() {
+  choiceBox.innerHTML = "";
+  appendMsg('right', 'Pembeli', 'ah maaf kalau gitu nanti lagi aja');
+  setTimeout(() => {
+    goScreen('scrWelcome');
+  }, 850);
+}
+
+function chooseOpen() {
+  choiceBox.innerHTML = "";
+  appendMsg('right', 'Pembeli', 'tolong buka sebentar lagi boleh? saya mau beli');
+
+  setTimeout(() => {
+    appendMsg('left', 'Deon (florist)', 'ya sudah deh boleh, mau pesan apa dan dikirim kemana?');
+  }, 650);
+
+  setTimeout(() => {
+    appendMsg('right', 'Pembeli', '📍rumah kala');
+  }, 1350);
+
+  setTimeout(() => {
+    appendMsg('right', 'Pembeli', 'itu alamatnya, saya mau pilih bunganya sendiri');
+  }, 1950);
+
+  setTimeout(() => {
+    appendMsg('left', 'Deon (florist)', 'baik!! silahkan pilih bunganya~');
+  }, 2650);
+
+  setTimeout(() => {
+    appendMsg('left', 'Deon (florist)', `
+      <div class="link-card" onclick="openBuilder()">
+        <strong>🌸 pilih &amp; pesan bunga</strong>
+        <span>Ketuk tautan ini untuk merangkai buketmu →</span>
+      </div>
+    `);
+  }, 3250);
+}
+
+/* BOUQUET BUILDER (8 FLOWERS) */
+let blooms = [];
+let wrapMain = '#fde4ea';
+let wrapEdge = '#f7c1ce';
+let ribbonCol = '#d9738a';
+
+const SLOTS = [
+  { x: 120, y: 76, s: 1.08 },
+  { x: 92,  y: 94, s: 0.96 },
+  { x: 148, y: 94, s: 0.96 },
+  { x: 120, y: 108, s: 1.0 },
+  { x: 76,  y: 112, s: 0.86 },
+  { x: 164, y: 112, s: 0.86 }
+];
+
+function openBuilder() {
+  clearBlooms();
+  goScreen('scrBuilder');
+}
+
+function setWrap(main, edge, rib, el) {
+  wrapMain = main;
+  wrapEdge = edge;
+  ribbonCol = rib;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  renderAllBouquets();
+}
+
+function addBloom(type) {
+  if (blooms.length >= 6) return;
+  blooms.push(type);
+  renderAllBouquets();
+}
+
+function clearBlooms() {
+  blooms = [];
+  renderAllBouquets();
+}
+
+function drawFlowerSvg(type, x, y, scale) {
+  if (type === 'rose') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle r="21" fill="#f7a8b8"/>
+      <circle r="13" fill="#e57c92"/>
+      <circle r="6" fill="#d15e77"/>
+    </g>`;
+  }
+  if (type === 'redrose') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle r="21" fill="#e05a6d"/>
+      <circle r="13" fill="#c2384c"/>
+      <circle r="6" fill="#991f32"/>
+    </g>`;
+  }
+  if (type === 'sunflower') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle r="21" fill="#f9d56e"/>
+      <circle r="15" fill="#ffe28a"/>
+      <circle r="9" fill="#875d44"/>
+    </g>`;
+  }
+  if (type === 'tulip') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <path d="M-14 -6 C-14 14, 14 14, 14 -6 L8 -18 L0 -10 L-8 -18 Z" fill="#c7b0e8"/>
+      <path d="M-7 -6 C-7 12, 7 12, 7 -6 L0 -20 Z" fill="#ae91db"/>
+    </g>`;
+  }
+  if (type === 'babysbreath') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle cx="-8" cy="-7" r="6" fill="#ffffff" stroke="#e8dde0" stroke-width="1.5"/>
+      <circle cx="8" cy="-6" r="6" fill="#ffffff" stroke="#e8dde0" stroke-width="1.5"/>
+      <circle cx="0" cy="6" r="6" fill="#ffffff" stroke="#e8dde0" stroke-width="1.5"/>
+      <circle cx="-10" cy="5" r="5" fill="#fff8fa" stroke="#e8dde0" stroke-width="1.5"/>
+      <circle cx="10" cy="5" r="5" fill="#fff8fa" stroke="#e8dde0" stroke-width="1.5"/>
+    </g>`;
+  }
+  if (type === 'hydrangea') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle cx="-8" cy="-6" r="9" fill="#a8d1f0"/>
+      <circle cx="8" cy="-6" r="9" fill="#94c3e8"/>
+      <circle cx="0" cy="7" r="9" fill="#b8dcf7"/>
+      <circle cx="0" cy="-1" r="4" fill="#fff6cc"/>
+    </g>`;
+  }
+  if (type === 'sakura') {
+    return `<g transform="translate(${x},${y}) scale(${scale})">
+      <circle cx="0" cy="-10" r="8" fill="#ffd1dc"/>
+      <circle cx="10" cy="-2" r="8" fill="#ffd1dc"/>
+      <circle cx="6" cy="9" r="8" fill="#ffd1dc"/>
+      <circle cx="-6" cy="9" r="8" fill="#ffd1dc"/>
+      <circle cx="-10" cy="-2" r="8" fill="#ffd1dc"/>
+      <circle r="4" fill="#e57c92"/>
+    </g>`;
+  }
+  return `<g transform="translate(${x},${y}) scale(${scale})">
+    <circle r="19" fill="#ffffff" stroke="#edd5da" stroke-width="2"/>
+    <circle r="7" fill="#f7c873"/>
+  </g>`;
+}
+
+function buildBouquetMarkup() {
+  let stems = '';
+  let heads = '';
+  blooms.forEach((b, idx) => {
+    const sl = SLOTS[idx];
+    stems += `<line x1="${sl.x}" y1="${sl.y + 8}" x2="120" y2="230" stroke="#7e9c80" stroke-width="3.5"/>`;
+    heads += drawFlowerSvg(b, sl.x, sl.y, sl.s);
+  });
+
+  return `
+    <svg viewBox="0 0 240 265" width="100%" height="100%">
+      <polygon points="44,72 196,72 152,235 88,235" fill="${wrapEdge}" opacity="0.72"/>
+      <ellipse cx="76" cy="106" rx="20" ry="10" transform="rotate(-28 76 106)" fill="#9cb89d"/>
+      <ellipse cx="164" cy="106" rx="20" ry="10" transform="rotate(28 164 106)" fill="#9cb89d"/>
+      ${stems}
+      ${heads}
+      <polygon points="56,124 184,124 146,242 94,242" fill="${wrapMain}" stroke="${wrapEdge}" stroke-width="2"/>
+      <rect x="95" y="192" width="50" height="9" rx="4.5" fill="${ribbonCol}"/>
+      <path d="M120 196 Q98 182 94 202 Q108 205 120 196" fill="${ribbonCol}"/>
+      <path d="M120 196 Q142 182 146 202 Q132 205 120 196" fill="${ribbonCol}"/>
+    </svg>
+  `;
+}
+
+function renderAllBouquets() {
+  document.getElementById('stemCounter').textContent = `${blooms.length} / 6 Tangkai`;
+  document.getElementById('btnOrder').disabled = blooms.length === 0;
+  const svg = buildBouquetMarkup();
+  document.getElementById('builderSvg').innerHTML = svg;
+  document.getElementById('finalBouquetSvg').innerHTML = svg;
+}
+
+/* DELIVERY ANIMATION */
+let deliveryTimers = [];
+
+function startDelivery() {
+  deliveryTimers.forEach(t => clearTimeout(t));
+  deliveryTimers = [];
+
+  goScreen('scrDelivery');
+  const scooter = document.getElementById('scooter');
+  const fill = document.getElementById('progressFill');
+  const btn = document.getElementById('btnReceive');
+  const title = document.getElementById('deliveryTitle');
+  const status = document.getElementById('deliveryStatus');
+  const chip2 = document.getElementById('chip2');
+  const chip3 = document.getElementById('chip3');
+
+  scooter.style.transition = 'none';
+  scooter.style.left = '14%';
+  fill.style.transition = 'none';
+  fill.style.width = '10%';
+  btn.style.display = 'none';
+  chip2.classList.remove('done');
+  chip3.classList.remove('done');
+
+  title.textContent = 'Buket Sedang Dibungkus...';
+  status.textContent = 'Deon lagi merapikan pita buket bungamu di Petit Florist~';
+
+  deliveryTimers.push(setTimeout(() => {
+    chip2.classList.add('done');
+    title.textContent = 'Sedang Diantar ke Rumah Kala...';
+    status.textContent = 'Kurir melaju membawa buket bungamu menuju 📍rumah kala!';
+    scooter.style.transition = 'left 3.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    fill.style.transition = 'width 3.6s ease';
+    scooter.style.left = '72%';
+    fill.style.width = '100%';
+  }, 900));
+
+  deliveryTimers.push(setTimeout(() => {
+    chip3.classList.add('done');
+    title.textContent = 'Paket Sudah Sampai! 🎉';
+    status.textContent = 'Kurir sudah tiba di depan 📍rumah kala. Silakan ambil bunganya!';
+    btn.style.display = 'block';
+  }, 4600));
+}
+
+function receiveBouquet() {
+  renderAllBouquets();
+  goScreen('scrFinal');
+}
+
+function openLetter() {
+  document.getElementById('letterModal').classList.add('open');
+}
+
+function closeLetter() {
+  document.getElementById('letterModal').classList.remove('open');
+}
+
+function restartAll() {
+  closeLetter();
+  clearBlooms();
+  goScreen('scrWelcome');
+}
+
+renderAllBouquets();
+</script>
+</body>
+</html>
